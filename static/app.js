@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.querySelectorAll('[data-progress]').forEach((bar) => requestAnimationFrame(() => { bar.style.width = `${Math.min(Number(bar.dataset.progress || 0), 100)}%`; }));
   const path = window.location.pathname.replace(/\/$/, '') || '/';
-  document.querySelectorAll('nav a').forEach((link) => { const lp = new URL(link.href).pathname.replace(/\/$/, '') || '/'; if (lp === path || (lp !== '/' && path.startsWith(`${lp}/`))) link.classList.add('active'); });
+  document.querySelectorAll('nav a').forEach((link) => { const lp = new URL(link.href).pathname.replace(/\/$/, '') || '/'; if (lp === path) link.classList.add('active'); });
   document.querySelectorAll('.flash').forEach((flash) => setTimeout(() => { flash.classList.add('flash-hide'); setTimeout(() => flash.remove(), 350); }, 4500));
   const toggle = document.querySelector('.nav-toggle'), nav = document.querySelector('nav');
   if (toggle && nav) toggle.addEventListener('click', () => { const open = nav.classList.toggle('nav-open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); });
