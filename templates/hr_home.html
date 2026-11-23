@@ -1,12 +1,11 @@
 {% extends 'base.html' %}{% block title %}HR overview{% endblock %}
-{% block body %}<h1>HR / L&amp;D overview</h1>
+{% block body %}<section class="page-heading"><div><span class="eyebrow">PEOPLE OPERATIONS</span><h1>HR / L&amp;D overview</h1><p class="lead">Keep every Pizza Hut team member ready for their next shift.</p></div><a class="btn" href="{{ url_for('hr_employees') }}">View employees <span>→</span></a></section>
 <div class="grid">
-<div class="card"><h2>Active employees</h2><div class="kpi">{{ stats.employees }}</div></div>
-<div class="card"><h2>In onboarding</h2><div class="kpi">{{ stats.onboarding }}</div></div>
-<div class="card"><h2>Courses</h2><div class="kpi">{{ stats.courses }}</div></div>
-<div class="card"><h2>Compliance gaps</h2><div class="kpi">{{ stats.flagged }}</div><p class="muted">expired or missing items</p></div></div>
-<div class="card"><h2>Whole cluster (KPIs)</h2><p>KPI-1 14-day completion: <strong>{{ k.kpi1_rate|pct or '–' }}</strong> ({{ k.kpi1_done }}/{{ k.kpi1_n }}) ·
-KPI-2 days to first certification: <strong>{{ '%.1f'|format(k.kpi2_days) if k.kpi2_days is not none else '–' }}</strong> ·
-KPI-3 compliance gaps: <strong>{{ k.kpi3_rate|pct or '–' }}</strong> ({{ k.kpi3_flagged }}/{{ k.kpi3_n }})</p>
+<div class="card metric-card accent-red"><div class="metric-icon">👥</div><p class="metric-label">Active employees</p><div class="kpi">{{ stats.employees }}</div><span class="metric-note positive">● Workforce total</span></div>
+<div class="card metric-card accent-orange"><div class="metric-icon">✦</div><p class="metric-label">In onboarding</p><div class="kpi">{{ stats.onboarding }}</div><span class="metric-note">Needs attention</span></div>
+<div class="card metric-card accent-yellow"><div class="metric-icon">▣</div><p class="metric-label">Courses</p><div class="kpi">{{ stats.courses }}</div><span class="metric-note positive">● Catalogue active</span></div>
+<div class="card metric-card accent-dark"><div class="metric-icon">!</div><p class="metric-label">Compliance gaps</p><div class="kpi">{{ stats.flagged }}</div><span class="metric-note danger">● Expired or missing</span></div></div>
+<div class="card kpi-panel"><div class="section-title"><div><span class="eyebrow">PERFORMANCE SNAPSHOT</span><h2>Whole cluster KPIs</h2></div><span class="pill">Live data</span></div><div class="kpi-grid"><div><span>14-day completion</span><strong>{{ k.kpi1_rate|pct or '–' }}</strong><small>{{ k.kpi1_done }}/{{ k.kpi1_n }} completed</small></div><div><span>First certification</span><strong>{{ '%.1f'|format(k.kpi2_days) if k.kpi2_days is not none else '–' }}</strong><small>Average days</small></div><div><span>Compliance gaps</span><strong>{{ k.kpi3_rate|pct or '–' }}</strong><small>{{ k.kpi3_flagged }}/{{ k.kpi3_n }} flagged</small></div></div>
 <p class="muted">Figures are computed from the database with the formulas in Section 8.1; on seeded data they are demo values.</p></div>
+<div class="card insight-card"><div class="section-title"><div><span class="eyebrow">QUICK ACTIONS</span><h2>Keep your team moving</h2></div></div><div class="action-grid"><a href="{{ url_for('hr_employees') }}"><span>＋</span><strong>Manage employees</strong><small>Review onboarding progress</small></a><a href="{{ url_for('hr_courses') }}"><span>▤</span><strong>Manage courses</strong><small>Publish and update learning</small></a><a href="{{ url_for('compliance') }}"><span>✓</span><strong>Review compliance</strong><small>Resolve flagged requirements</small></a></div></div>
 {% endblock %}

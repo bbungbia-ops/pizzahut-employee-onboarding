@@ -6,11 +6,14 @@
 <title>{% block title %}Onboarding & Training{% endblock %} · Pizza Hut onboarding (demo)</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-<header>
-  <span class="brand">Onboarding &amp; Training</span>
+<body class="{{ 'signed-in' if me else 'public-page' }}">
+<div class="app-shell">
+<header class="sidebar">
+  <a class="brand" href="{{ url_for('hr_home') if me and me.access == 'hr' else (url_for('me') if me else url_for('login')) }}">
+    <span class="brand-mark">P</span><span><strong>Pizza Hut</strong><small>Onboarding Hub</small></span>
+  </a>
   {% if me %}
-  <nav>
+  <nav aria-label="Main navigation">
     {% if me.access == 'crew' %}
       <a href="{{ url_for('me') }}">My onboarding</a>
     {% elif me.access == 'shift_leader' %}
@@ -24,13 +27,17 @@
     {% endif %}
     <a href="{{ url_for('notifications') }}">Notifications{% if unread %} ({{ unread }}){% endif %}</a>
   </nav>
-  <span class="who">{{ me.full_name }} · {{ me.role_name }}</span>
-  <form class="inline" method="post" action="{{ url_for('logout') }}">{{ csrf_input() }}<button class="ghost" type="submit">Log out</button></form>
+  <div class="account-card"><span class="avatar">{{ me.full_name[:1] }}</span><span class="who"><strong>{{ me.full_name }}</strong><small>{{ me.role_name }}</small></span></div>
+  <form class="inline logout-form" method="post" action="{{ url_for('logout') }}">{{ csrf_input() }}<button class="ghost" type="submit"><span>↪</span> Log out</button></form>
   {% endif %}
 </header>
+<div class="content-shell">
+<div class="topbar"><span class="eyebrow">EMPLOYEE ONBOARDING &amp; TRAINING</span><span class="system-status"><i></i> System online</span></div>
 <main>
   {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
   {% block body %}{% endblock %}
 </main>
+</div>
+</div>
 </body>
 </html>
