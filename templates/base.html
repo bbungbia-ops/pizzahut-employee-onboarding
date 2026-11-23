@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Onboarding & Training{% endblock %} · Pizza Hut onboarding (demo)</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script defer src="{{ url_for('static', filename='app.js') }}"></script>
 </head>
 <body class="{{ 'signed-in' if me else 'public-page' }}">
 <div class="app-shell">
@@ -13,6 +14,7 @@
     <span class="brand-mark">P</span><span><strong>Pizza Hut</strong><small>Onboarding Hub</small></span>
   </a>
   {% if me %}
+  <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
   <nav aria-label="Main navigation">
     {% if me.access == 'crew' %}
       <a href="{{ url_for('me') }}">My onboarding</a>
