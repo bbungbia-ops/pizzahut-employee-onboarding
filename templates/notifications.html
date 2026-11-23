@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Notifications{% endblock %}
+{% block body %}<h1>Notifications</h1>
+<form method="post" action="{{ url_for('notifications_read') }}">{{ csrf_input() }}<button class="ghost" type="submit">Mark all as read</button></form>
+<div class="card"><div class="scroll"><table><tr><th>When</th><th>Message</th><th></th></tr>
+{% for n in rows %}<tr><td>{{ n.created_at[:16] }}</td><td>{{ n.message }}</td><td>{% if not n.is_read %}<span class="tag warn">new</span>{% endif %}</td></tr>{% else %}<tr><td colspan="3" class="muted">Nothing yet.</td></tr>{% endfor %}
+</table></div></div>{% endblock %}

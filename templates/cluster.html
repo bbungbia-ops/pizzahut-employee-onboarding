@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Cluster comparison{% endblock %}
+{% block body %}<h1>Cluster comparison</h1>
+<div class="card scroll"><table><tr><th>Restaurant</th><th>14-day completion (KPI-1)</th><th>Days to first certification (KPI-2)</th><th>Compliance gaps (KPI-3)</th><th>Day-14 survey</th></tr>
+{% for r in rows %}<tr><td>{{ r.r.name }}</td><td>{{ r.k.kpi1_rate|pct or '–' }} <span class="muted">({{ r.k.kpi1_done }}/{{ r.k.kpi1_n }})</span></td>
+<td>{{ '%.1f'|format(r.k.kpi2_days) if r.k.kpi2_days is not none else '–' }} <span class="muted">(n={{ r.k.kpi2_n }})</span></td>
+<td>{{ r.k.kpi3_rate|pct or '–' }} <span class="muted">({{ r.k.kpi3_flagged }}/{{ r.k.kpi3_n }})</span></td>
+<td>{{ '%.1f'|format(r.survey_avg) if r.survey_avg is not none else '–' }} <span class="muted">(n={{ r.survey_n }})</span></td></tr>{% endfor %}
+<tr><th>All restaurants</th><th>{{ total.kpi1_rate|pct or '–' }}</th><th>{{ '%.1f'|format(total.kpi2_days) if total.kpi2_days is not none else '–' }}</th><th>{{ total.kpi3_rate|pct or '–' }}</th><th></th></tr></table>
+<p><a href="{{ url_for('export', name='cluster') }}">Export CSV</a></p><p class="muted">Computed live from the database. On seeded data these are demo values, not real measurements.</p></div>{% endblock %}

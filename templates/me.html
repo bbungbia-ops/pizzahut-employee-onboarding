@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block title %}My onboarding{% endblock %}
+{% block body %}
+<h1>My onboarding</h1>
+<div class="grid">
+  <div class="card"><h2>Checklist progress</h2><div class="kpi">{{ pct }}%</div>
+    <div class="bar"><i style="width:{{ pct }}%"></i></div><p class="muted">{{ done }} of {{ items|length }} items signed off · day {{ days }} since start</p></div>
+  <div class="card"><h2>Certificates</h2>
+    {% for c in certs %}<span class="tag certified">{{ c.name }}</span> <span class="muted">{{ c.awarded_at[:10] }}</span><br>{% else %}<p class="muted">No station certification yet.</p>{% endfor %}</div>
+  <div class="card"><h2>My compliance documents</h2>
+    {% for r in comp %}<div>{{ r.type }} <span class="tag {{ r.status }}">{{ r.status.replace('_',' ') }}</span> <span class="muted">{{ r.expires_on or '' }}</span></div>{% else %}<p class="muted">Nothing to show.</p>{% endfor %}</div>
+</div>
+{% if survey_open %}<div class="flash ok">You are past day 14. <a href="{{ url_for('survey') }}">Share a short feedback survey</a>.</div>{% endif %}
+<div class="card"><h2>Checklist</h2><div class="scroll"><table>
+<tr><th>Task</th><th>Due</th><th>Status</th></tr>
+{% for i in items %}<tr><td>{{ i.item_text }}</td><td>{{ i.due_date }}{% if i.status == 'pending' and i.due_date < today.isoformat() %} <span class="tag overdue">overdue</span>{% endif %}</td>
+<td><span class="tag {{ i.status }}">{{ i.status }}</span></td></tr>{% else %}<tr><td colspan="3" class="muted">No checklist for your role.</td></tr>{% endfor %}
+</table></div></div>
+<div class="card"><h2>Courses</h2><div class="scroll"><table>
+<tr><th>Course</th><th>Status</th><th>Best score</th><th>Attempts</th><th></th></tr>
+{% for e in enrols %}<tr><td>{{ e.title }} <span class="muted">v{{ e.version_no }}</span></td><td><span class="tag {{ e.status }}">{{ e.status.replace('_',' ') }}</span></td>
+<td>{{ e.best if e.best is not none else '–' }} <span class="muted">(pass {{ e.pass_mark }})</span></td><td>{{ e.attempts }}</td>
+<td>{% if e.status != 'completed' %}<a href="{{ url_for('course_page', enrol_id=e.enrol_id) }}">Open</a>{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="muted">No courses assigned.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

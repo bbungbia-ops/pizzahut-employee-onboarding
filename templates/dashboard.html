@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}Restaurant dashboard{% endblock %}
+{% block body %}
+<h1>Restaurant dashboard{% if rest %} · {{ rest.name }}{% endif %}</h1>
+{% if me.access != 'manager' %}<form method="get" class="row"><label>Restaurant<select name="restaurant_id" onchange="this.form.submit()">{% for r in restaurants %}<option value="{{ r.restaurant_id }}" {{ 'selected' if r.restaurant_id == rid }}>{{ r.name }}</option>{% endfor %}</select></label></form>{% endif %}
+<div class="grid">
+  <div class="card"><h2>14-day checklist completion</h2><div class="kpi">{{ k.kpi1_rate|pct or '–' }}</div><p class="muted">{{ k.kpi1_done }} of {{ k.kpi1_n }} staff past day 14 (KPI-1)</p></div>
+  <div class="card"><h2>Days to first certification</h2><div class="kpi">{{ '%.1f'|format(k.kpi2_days) if k.kpi2_days is not none else '–' }}</div><p class="muted">average over {{ k.kpi2_n }} certified staff (KPI-2)</p></div>
+  <div class="card"><h2>Compliance gaps</h2><div class="kpi">{{ k.kpi3_rate|pct or '–' }}</div><p class="muted">{{ k.kpi3_flagged }} of {{ k.kpi3_n }} staff with an expired or missing item (KPI-3)</p></div>
+</div>
+<div class="card"><h2>Certification coverage per station</h2><div class="scroll"><table><tr><th>Station</th><th>Certified</th><th>Coverage</th><th></th></tr>
+{% for c in coverage %}<tr><td>{{ c.name }}</td><td>{{ c.certified }} of {{ c.staff }}</td><td>{{ c.pct }}%</td><td><div class="bar"><i style="width:{{ c.pct }}%"></i></div></td></tr>{% endfor %}</table></div>
+<p><a href="{{ url_for('matrix', restaurant_id=rid) }}">Open the certification matrix</a></p></div>
+<div class="card"><h2>Overdue onboarding tasks</h2><div class="scroll"><table><tr><th>Employee</th><th>Task</th><th>Due</th><th>Days late</th></tr>
+{% for o in overdue %}<tr><td>{{ o.full_name }}</td><td>{{ o.item_text }}</td><td>{{ o.due_date }}</td><td><span class="tag overdue">{{ o.days }}</span></td></tr>{% else %}<tr><td colspan="4" class="muted">No overdue tasks.</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h2>New hires in onboarding</h2><div class="scroll"><table><tr><th>Employee</th><th>Start</th><th>Checklist</th><th></th></tr>
+{% for p in progress %}<tr><td>{{ p.e.full_name }}</td><td>{{ p.e.start_date }}</td><td>{{ p.done }}/{{ p.total }}</td><td><div class="bar"><i style="width:{{ (100*p.done/p.total)|round|int if p.total else 0 }}%"></i></div></td></tr>{% else %}<tr><td colspan="4" class="muted">Nobody is in onboarding.</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h2>Compliance items to follow up</h2><div class="scroll"><table><tr><th>Employee</th><th>Item</th><th>Status</th><th>Expires</th></tr>
+{% for r in comp %}<tr><td>{{ r.full_name }}</td><td>{{ r.type }}</td><td><span class="tag {{ r.status }}">{{ r.status.replace('_',' ') }}</span></td><td>{{ r.expires_on or '–' }}</td></tr>{% else %}<tr><td colspan="4" class="muted">All compliance items are valid.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}My team{% endblock %}
+{% block body %}<h1>Team sign-off</h1>
+<div class="card"><div class="scroll"><table><tr><th>Name</th><th>Role</th><th>Start</th><th>Checklist</th><th>Certifications</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.m.full_name }}</td><td>{{ r.m.role_name }}</td><td>{{ r.m.start_date }}</td>
+<td>{{ r.done }}/{{ r.total }}</td><td>{{ r.certs }}</td><td><a href="{{ url_for('team_member', emp_id=r.m.employee_id) }}">Open</a></td></tr>{% else %}<tr><td colspan="6" class="muted">No team members.</td></tr>{% endfor %}
+</table></div></div>{% endblock %}

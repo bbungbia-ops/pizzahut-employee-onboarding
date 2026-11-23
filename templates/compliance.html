@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}Compliance{% endblock %}
+{% block body %}
+<h1>Compliance risk list</h1>
+{% if me.access in ('hr','area') %}<form method="get" class="row"><label>Restaurant<select name="restaurant_id" onchange="this.form.submit()"><option value="all">All</option>{% for r in restaurants %}<option value="{{ r.restaurant_id }}" {{ 'selected' if r.restaurant_id == rid }}>{{ r.name }}</option>{% endfor %}</select></label></form>{% endif %}
+<div class="card scroll"><table><tr><th>Employee</th><th>Restaurant</th><th>Item</th><th>Status</th><th>Expires</th><th>Days left</th></tr>
+{% for r in rows %}<tr><td>{{ r.full_name }}</td><td>{{ r.restaurant }}</td><td>{{ r.type }}</td><td><span class="tag {{ r.status }}">{{ r.status.replace('_',' ') }}</span></td><td>{{ r.expires_on or '–' }}</td><td>{{ r.days if r.days is not none else '–' }}</td></tr>{% else %}<tr><td colspan="6" class="muted">No compliance risks.</td></tr>{% endfor %}</table>
+<p><a href="{{ url_for('export', name='compliance', restaurant_id=rid) }}">Export CSV</a></p></div>
+{% if me.access == 'hr' %}<div class="card"><h2>Record a compliance document</h2>
+<form method="post" action="{{ url_for('compliance_add') }}" class="row">{{ csrf_input() }}
+<label>Employee<select name="employee_id" required>{% for p in people %}<option value="{{ p.employee_id }}">{{ p.full_name }} ({{ p.employee_id }})</option>{% endfor %}</select></label>
+<label>Type<select name="type_id">{% for t in types %}<option value="{{ t.type_id }}">{{ t.name }}</option>{% endfor %}</select></label>
+<label>Issued on<input type="date" name="issued_on" required></label><label>Expires on<input type="date" name="expires_on" required></label>
+<label>File reference<input name="file_ref" maxlength="200"></label><button type="submit">Save</button></form></div>{% endif %}
+{% endblock %}

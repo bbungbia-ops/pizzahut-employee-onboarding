@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Onboarding & Training{% endblock %} · Pizza Hut onboarding (demo)</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <span class="brand">Onboarding &amp; Training</span>
+  {% if me %}
+  <nav>
+    {% if me.access == 'crew' %}
+      <a href="{{ url_for('me') }}">My onboarding</a>
+    {% elif me.access == 'shift_leader' %}
+      <a href="{{ url_for('team') }}">My team</a><a href="{{ url_for('matrix') }}">Certification matrix</a><a href="{{ url_for('me') }}">My onboarding</a>
+    {% elif me.access == 'manager' %}
+      <a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('team') }}">Team sign-off</a><a href="{{ url_for('matrix') }}">Certification matrix</a><a href="{{ url_for('compliance') }}">Compliance</a>
+    {% elif me.access == 'hr' %}
+      <a href="{{ url_for('hr_home') }}">Overview</a><a href="{{ url_for('hr_employees') }}">Employees</a><a href="{{ url_for('hr_courses') }}">Courses</a><a href="{{ url_for('compliance') }}">Compliance</a><a href="{{ url_for('matrix') }}">Matrix</a><a href="{{ url_for('dashboard') }}">Restaurant</a><a href="{{ url_for('cluster') }}">Cluster</a><a href="{{ url_for('report_completion') }}">Completion</a><a href="{{ url_for('audit_page') }}">Audit</a>
+    {% elif me.access == 'area' %}
+      <a href="{{ url_for('cluster') }}">Cluster</a><a href="{{ url_for('dashboard') }}">Restaurant</a><a href="{{ url_for('matrix') }}">Matrix</a><a href="{{ url_for('compliance') }}">Compliance</a>
+    {% endif %}
+    <a href="{{ url_for('notifications') }}">Notifications{% if unread %} ({{ unread }}){% endif %}</a>
+  </nav>
+  <span class="who">{{ me.full_name }} · {{ me.role_name }}</span>
+  <form class="inline" method="post" action="{{ url_for('logout') }}">{{ csrf_input() }}<button class="ghost" type="submit">Log out</button></form>
+  {% endif %}
+</header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

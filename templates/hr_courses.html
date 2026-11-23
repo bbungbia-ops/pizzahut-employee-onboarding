@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block title %}Courses{% endblock %}
+{% block body %}<h1>Course catalogue</h1>
+{% for item in courses %}<div class="card"><h2>{{ item.c.title }} <span class="muted">{{ item.c.category }} · auto-enrol: {{ item.roles|join(', ') or 'none' }}</span></h2>
+<div class="scroll"><table><tr><th>Version</th><th>Pass mark</th><th>Questions</th><th>Enrolments</th><th>Status</th><th>Add question</th></tr>
+{% for v in item.versions %}<tr><td>v{{ v.version_no }}</td><td>{{ v.pass_mark }}</td><td>{{ v.nq }}</td><td>{{ v.ne }}</td><td><span class="tag {{ 'ok' if v.active else '' }}">{{ 'active' if v.active else 'retired' }}</span></td>
+<td>{% if v.active %}<details><summary>New question</summary><form method="post" action="{{ url_for('hr_question', version_id=v.version_id) }}">{{ csrf_input() }}
+<input name="text" placeholder="Question" required><br><input name="option_a" placeholder="Option A" required><input name="option_b" placeholder="Option B" required><input name="option_c" placeholder="Option C" required>
+<select name="correct"><option value="a">A correct</option><option value="b">B correct</option><option value="c">C correct</option></select><button>Add</button></form></details>{% endif %}</td></tr>{% endfor %}</table></div>
+<details><summary>Publish a new version</summary><form method="post" action="{{ url_for('hr_course_version', course_id=item.c.course_id) }}">{{ csrf_input() }}
+<label>Pass mark<input name="pass_mark" type="number" min="0" max="100" required></label><textarea name="content" placeholder="Lesson content" required></textarea><button>Publish</button></form></details></div>{% endfor %}
+<div class="card"><h2>New course</h2><form method="post" action="{{ url_for('hr_course_new') }}">{{ csrf_input() }}
+<div class="row"><label>Title<input name="title" required></label><label>Category<input name="category" value="Training"></label><label>Pass mark<input name="pass_mark" type="number" min="0" max="100" value="70" required></label></div>
+<textarea name="content" placeholder="Lesson content" required></textarea>
+<p>Auto-enrol roles: {% for r in roles %}<label style="margin-right:10px"><input type="checkbox" name="role_ids" value="{{ r.role_id }}"> {{ r.name }}</label>{% endfor %}</p><button>Create course</button></form></div>
+<h1>Station requirements</h1>
+{% for st in stations %}<div class="card"><h2>{{ st.s.name }}</h2><ul>{% for r in st.reqs %}<li>{% if r.course_id %}Course: {{ r.title }}{% else %}Practical skill: {{ r.skill_name }}{% endif %}</li>{% endfor %}</ul>
+<form method="post" action="{{ url_for('hr_requirement', station_id=st.s.station_id) }}" class="row">{{ csrf_input() }}<label>Course<select name="course_id"><option value="">–</option>{% for c in all_courses %}<option value="{{ c.course_id }}">{{ c.title }}</option>{% endfor %}</select></label><label>or skill<input name="skill_name"></label><button>Add requirement</button></form></div>{% endfor %}
+{% endblock %}

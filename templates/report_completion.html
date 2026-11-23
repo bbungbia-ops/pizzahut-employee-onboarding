@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Completion report{% endblock %}
+{% block body %}<h1>Onboarding completion report</h1>
+<div class="card scroll"><table><tr><th>Course</th><th>Version</th><th>Enrolments</th><th>Completed</th><th>Completion</th><th>Attempts</th><th>Pass rate</th><th>Mean score</th></tr>
+{% for c in courses %}<tr><td>{{ c.title }}</td><td>v{{ c.version }}</td><td>{{ c.enrolments }}</td><td>{{ c.completed }}</td><td>{{ c.completion if c.completion is not none else '–' }}{{ '%' if c.completion is not none }}</td><td>{{ c.attempts }}</td><td>{{ c.pass_rate if c.pass_rate is not none else '–' }}{{ '%' if c.pass_rate is not none }}</td><td>{{ c.avg_score if c.avg_score is not none else '–' }}</td></tr>{% endfor %}</table>
+<p><a href="{{ url_for('export', name='completion') }}">Export CSV</a></p></div>
+<div class="card"><h2>Tasks most often overdue</h2><table><tr><th>Task</th><th>Overdue count</th></tr>{% for l in late %}<tr><td>{{ l.item_text }}</td><td>{{ l.n }}</td></tr>{% else %}<tr><td colspan="2" class="muted">No overdue tasks.</td></tr>{% endfor %}</table></div>{% endblock %}

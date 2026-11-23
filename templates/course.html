@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block title %}{{ en.title }}{% endblock %}
+{% block body %}
+<h1>{{ en.title }} <span class="muted">v{{ en.version_no }}</span></h1>
+<div class="card"><h2>Lesson</h2><p style="white-space:pre-wrap">{{ en.content }}</p></div>
+<div class="card"><h2>Quiz</h2>
+{% if en.status == 'completed' %}<p><span class="tag completed">completed</span> {{ en.completed_at[:10] }}</p>
+{% elif left <= 0 %}<p class="flash error">No attempts left. Ask HR to reset this course.</p>
+{% else %}
+<p class="muted">Pass mark {{ en.pass_mark }} · {{ left }} attempt(s) left{% if last %} · last score {{ last.score }}{% endif %}</p>
+<form method="post" action="{{ url_for('submit_quiz', enrol_id=en.enrol_id) }}">{{ csrf_input() }}
+{% for q in qs %}<fieldset class="card"><legend>{{ loop.index }}. {{ q.text }}</legend>
+{% for key, label in (('a', q.option_a), ('b', q.option_b), ('c', q.option_c)) %}<label style="display:block"><input type="radio" name="q_{{ q.question_id }}" value="{{ key }}" required> {{ label }}</label>{% endfor %}</fieldset>
+{% else %}<p class="muted">This course has no quiz yet.</p>{% endfor %}
+{% if qs %}<button type="submit">Submit answers</button>{% endif %}
+</form>{% endif %}</div>
+<a href="{{ url_for('me') }}">Back to my onboarding</a>
+{% endblock %}

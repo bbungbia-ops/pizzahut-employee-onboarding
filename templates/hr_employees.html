@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}Employees{% endblock %}
+{% block body %}<h1>Employees</h1>
+<div class="card"><h2>New employee</h2>
+<form method="post" action="{{ url_for('hr_employee_new') }}" class="row">{{ csrf_input() }}
+<label>Employee ID<input name="employee_id" required></label><label>Full name<input name="full_name" required></label><label>Email<input type="email" name="email" required></label>
+<label>Role<select name="role">{% for r in roles %}<option>{{ r.name }}</option>{% endfor %}</select></label>
+<label>Restaurant<select name="restaurant">{% for r in restaurants %}<option>{{ r.name }}</option>{% endfor %}</select></label>
+<label>Start date<input type="date" name="start_date" required></label><button type="submit">Create</button></form></div>
+<div class="card"><h2>Import from CSV</h2>
+<form method="post" action="{{ url_for('hr_employee_import') }}" enctype="multipart/form-data" class="row">{{ csrf_input() }}
+<input type="file" name="file" accept=".csv" required><button type="submit">Import</button></form>
+<p class="muted">Columns: employee_id, full_name, email, role, restaurant, start_date. Invalid rows are reported with their row number; valid rows are saved.</p></div>
+<form method="get" class="row"><label>Search<input name="q" value="{{ q }}"></label><button type="submit">Search</button></form>
+<div class="card scroll"><table><tr><th>ID</th><th>Name</th><th>Role</th><th>Restaurant</th><th>Start</th><th>Status</th><th>Actions</th></tr>
+{% for e in rows %}<tr><td>{{ e.employee_id }}</td><td>{{ e.full_name }}<div class="muted">{{ e.email }}</div></td><td>{{ e.role_name }}</td><td>{{ e.restaurant or '–' }}</td><td>{{ e.start_date }}</td><td><span class="tag {{ 'bad' if e.status == 'inactive' else 'ok' }}">{{ e.status }}</span></td>
+<td><form class="inline" method="post" action="{{ url_for('hr_employee_status', emp_id=e.employee_id) }}">{{ csrf_input() }}{% if e.status == 'inactive' %}<input type="hidden" name="status" value="active"><button class="link">Reactivate</button>{% else %}<input type="hidden" name="status" value="inactive"><button class="link">Deactivate</button>{% endif %}</form>
+<form class="inline" method="post" action="{{ url_for('enrol_manual') }}">{{ csrf_input() }}<input type="hidden" name="employee_id" value="{{ e.employee_id }}"><input type="hidden" name="next" value="/hr/employees">
+<select name="course_id">{% for c in courses %}<option value="{{ c.course_id }}">{{ c.title }}</option>{% endfor %}</select><button class="link">Enrol</button></form></td></tr>{% endfor %}</table></div>
+{% endblock %}

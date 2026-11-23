@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}Certification matrix{% endblock %}
+{% block body %}
+<h1>Certification matrix</h1>
+<form method="get" class="row">
+{% if me.access in ('hr','area') %}<label>Restaurant<select name="restaurant_id">{% for r in restaurants %}<option value="{{ r.restaurant_id }}" {{ 'selected' if r.restaurant_id == rid }}>{{ r.name }}</option>{% endfor %}</select></label>{% endif %}
+<label>Station<select name="station"><option value="">All</option>{% for s in stations %}<option value="{{ s.station_id }}" {{ 'selected' if flt_station == s.station_id|string }}>{{ s.name }}</option>{% endfor %}</select></label>
+<label>Status<select name="status"><option value="">All</option>{% for v in ('certified','in_progress','not_started') %}<option value="{{ v }}" {{ 'selected' if flt_status == v }}>{{ v.replace('_',' ') }}</option>{% endfor %}</select></label>
+<button type="submit">Filter</button><a class="btn" style="background:none;color:var(--brand)" href="{{ url_for('export', name='certification', restaurant_id=rid) }}">Export CSV</a></form>
+<div class="card scroll"><table><tr><th>Employee</th>{% for s in stations %}<th>{{ s.name }}</th>{% endfor %}</tr>
+{% for r in rows %}<tr><td>{{ r.e.full_name }}</td>{% for s in stations %}<td><span class="tag {{ r.cells[s.station_id] }}">{{ r.cells[s.station_id].replace('_',' ') }}</span></td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ stations|length + 1 }}" class="muted">No employees match.</td></tr>{% endfor %}
+<tr><th>Coverage (certified)</th>{% for s in stations %}<th>{{ cover[s.station_id] }}%</th>{% endfor %}</tr></table></div>
+{% endblock %}

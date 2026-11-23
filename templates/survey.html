@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Day-14 survey{% endblock %}
+{% block body %}<h1>Day-14 feedback</h1><div class="card"><form method="post">{{ csrf_input() }}
+<p>How clear and supported were your first two weeks? (1 = poor, 5 = very good)</p>
+<div class="row"><label>Rating<select name="rating" required><option value="">Choose</option>{% for n in range(1,6) %}<option>{{ n }}</option>{% endfor %}</select></label></div>
+<label>Comment (optional)<textarea name="comment" maxlength="500"></textarea></label><br><br><button type="submit">Send</button></form></div>{% endblock %}

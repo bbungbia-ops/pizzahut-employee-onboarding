@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Import result{% endblock %}
+{% block body %}<h1>CSV import result</h1>
+<div class="card"><h2>{{ created|length }} employee(s) created</h2>
+{% if created %}<p class="muted">Temporary passwords are shown only on this page. Share them securely.</p><table><tr><th>ID</th><th>Name</th><th>Temporary password</th></tr>{% for c in created %}<tr><td>{{ c[0] }}</td><td>{{ c[1] }}</td><td><code>{{ c[2] }}</code></td></tr>{% endfor %}</table>{% endif %}</div>
+<div class="card"><h2>{{ errors|length }} row(s) rejected</h2>
+{% if errors %}<table><tr><th>CSV row</th><th>Employee ID</th><th>Reason</th></tr>{% for e in errors %}<tr><td>{{ e[0] }}</td><td>{{ e[1] }}</td><td>{{ e[2] }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">No errors.</p>{% endif %}</div>
+<a href="{{ url_for('hr_employees') }}">Back to employees</a>{% endblock %}
