@@ -8,6 +8,12 @@
 <div class="card"><h2>Stations</h2>
 {% for st in stations %}<div style="margin-bottom:12px"><strong>{{ st.s.name }}</strong>
 {% if st.certified %}<span class="tag certified">certified</span>{% else %}<span class="muted">{{ st.met }}/{{ st.total }} requirements met</span>{% endif %}
+<div class="muted">{% if st.certified %}Certificate issued. You can revoke it if the sign-off needs correction.{% elif st.total and st.met == st.total %}All requirements met. Ready to issue.{% endif %}</div>
+{% if me.access in ('shift_leader', 'manager', 'hr') and emp.employee_id != me.employee_id %}
+<form method="post" action="{{ url_for('manage_certification') }}" class="row" style="margin-top:8px">{{ csrf_input() }}
+<input type="hidden" name="employee_id" value="{{ emp.employee_id }}"><input type="hidden" name="station_id" value="{{ st.s.station_id }}">
+{% if st.certified %}<input type="hidden" name="action" value="revoke"><button type="submit" class="ghost">Revoke certificate</button>
+{% elif st.total and st.met == st.total %}<input type="hidden" name="action" value="issue"><label>Issue date<input type="date" name="awarded_at" value="{{ today.isoformat() }}"></label><button type="submit">Issue certificate</button>{% endif %}</form>{% endif %}
 {% if not st.certified and st.missing %}<div class="muted">Missing: {{ st.missing|join('; ') }}</div>{% endif %}
 {% if not st.certified %}{% for sk in st.skills %}
 <form method="post" action="{{ url_for('signoff_skill') }}" class="row">{{ csrf_input() }}

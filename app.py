@@ -772,6 +772,65 @@ def signoff_skill():
     return redirect(url_for("team_member", emp_id=emp["employee_id"]))
 
 
+@app.route("/certification/manage", methods=["POST"])
+@access_required("shift_leader", "manager", "hr")
+def manage_certification():
+    """Allow authorised training managers to issue or revoke a station certificate."""
+    db = get_db()
+    emp_id = request.form.get("employee_id", "")
+    action = request.form.get("action", "")
+    emp = db.execute("SELECT * FROM employee WHERE employee_id=?", (emp_id,)).fetchone()
+    if not employee_in_scope(emp) or emp["employee_id"] == g.user["employee_id"]:
+        abort(403)
+    try:
+        station_id = int(request.form.get("station_id", ""))
+    except (TypeError, ValueError):
+        abort(400)
+    station = db.execute("SELECT * FROM station WHERE station_id=?", (station_id,)).fetchone()
+    if station is None:
+        abort(404)
+
+    existing = db.execute(
+        "SELECT * FROM station_certification WHERE employee_id=? AND station_id=?",
+        (emp_id, station_id),
+    ).fetchone()
+    if action == "issue":
+        met, total, missing = requirement_status(db, emp_id, station_id)
+        if total == 0 or met != total:
+            flash("Cannot issue this certificate yet: " + "; ".join(missing), "error")
+        elif existing:
+            flash("This employee already has this certificate.", "error")
+        else:
+            awarded = request.form.get("awarded_at", "").strip()
+            if not awarded:
+                awarded = now_str()
+            else:
+                try:
+                    awarded = date.fromisoformat(awarded).isoformat()
+                except ValueError:
+                    flash("Enter a valid issue date.", "error")
+                    return redirect(url_for("team_member", emp_id=emp_id))
+            db.execute(
+                "INSERT INTO station_certification (employee_id, station_id, awarded_at) VALUES (?,?,?)",
+                (emp_id, station_id, awarded),
+            )
+            audit(db, "certification_issued", "station_certification", f"{emp_id}:{station_id}")
+            notify(db, emp_id, "certified", station_id,
+                   f"You are now certified for station {station['name']}.")
+            flash(f"{station['name']} certificate issued.", "ok")
+    elif action == "revoke":
+        if existing is None:
+            flash("This employee does not have that certificate.", "error")
+        else:
+            db.execute("DELETE FROM station_certification WHERE cert_id=?", (existing["cert_id"],))
+            audit(db, "certification_revoked", "station_certification", f"{emp_id}:{station_id}")
+            flash(f"{station['name']} certificate revoked.", "ok")
+    else:
+        abort(400)
+    db.commit()
+    return redirect(url_for("team_member", emp_id=emp_id))
+
+
 @app.route("/enrol", methods=["POST"])
 @access_required("hr", "manager")
 def enrol_manual():
