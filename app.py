@@ -23,6 +23,12 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 MAX_ATTEMPTS = 3          # quiz retry limit per enrolment (FR-07)
 GRACE_DAYS = 14           # new staff get 14 days to hand in compliance documents
 STAFF_ACCESS = ("crew", "shift_leader", "manager")
+DEMO_RESTAURANT_RENAMES = {
+    "Demo Outlet A": "Pizza Hut Ba Dinh",
+    "Demo Outlet B": "Pizza Hut Cau Giay",
+    "Demo Outlet C": "Pizza Hut Hoan Kiem",
+    "Demo Outlet D": "Pizza Hut Hai Ba Trung",
+}
 
 app = Flask(__name__)
 app.config.update(
@@ -853,6 +859,16 @@ def enrol_manual():
 
 # --------------------------------------------- dashboards, matrix, compliance
 def restaurants(db):
+    # Migrate the original synthetic outlet labels in-place so an existing
+    # Supabase demo database matches the Pizza Hut project theme as well.
+    existing = {r["name"]: r["restaurant_id"] for r in db.execute("SELECT * FROM restaurant").fetchall()}
+    changed = False
+    for old, new in DEMO_RESTAURANT_RENAMES.items():
+        if old in existing and new not in existing:
+            db.execute("UPDATE restaurant SET name=? WHERE restaurant_id=?", (new, existing[old]))
+            changed = True
+    if changed:
+        db.commit()
     return db.execute("SELECT * FROM restaurant ORDER BY name").fetchall()
 
 
@@ -1038,6 +1054,23 @@ def hr_employee_new():
     else:
         db.rollback()
         flash(msg, "error")
+    return redirect(url_for("hr_employees"))
+
+
+@app.route("/hr/employees/<emp_id>/reset-password", methods=["POST"])
+@access_required("hr")
+def hr_employee_reset_password(emp_id):
+    """Issue a new one-time temporary password; existing passwords are never readable."""
+    db = get_db()
+    emp = db.execute("SELECT * FROM employee WHERE employee_id=?", (emp_id,)).fetchone()
+    if emp is None:
+        abort(404)
+    temp = secrets.token_urlsafe(8)
+    db.execute("UPDATE employee SET password_hash=? WHERE employee_id=?",
+               (generate_password_hash(temp), emp_id))
+    audit(db, "employee_password_reset", "employee", emp_id)
+    db.commit()
+    flash(f"Temporary password for {emp['email']} (shown once): {temp}", "ok")
     return redirect(url_for("hr_employees"))
 
 

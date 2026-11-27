@@ -12,7 +12,7 @@ from werkzeug.security import generate_password_hash
 import app as core
 
 PASSWORD = "demo1234"
-RESTAURANTS = ["Demo Outlet A", "Demo Outlet B", "Demo Outlet C", "Demo Outlet D"]
+RESTAURANTS = ["Pizza Hut Ba Dinh", "Pizza Hut Cau Giay", "Pizza Hut Hoan Kiem", "Pizza Hut Hai Ba Trung"]
 ROLES = [("Crew", "crew"), ("Shift Leader", "shift_leader"), ("Restaurant Manager", "manager"),
          ("HR Officer", "hr"), ("Area Manager", "area")]
 STATIONS = ["Cashier", "Dough", "Oven", "Delivery", "Dining service"]
