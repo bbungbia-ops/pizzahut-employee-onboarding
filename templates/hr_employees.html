@@ -14,6 +14,8 @@
 <div class="card scroll"><table><tr><th>ID</th><th>Name</th><th>Role</th><th>Restaurant</th><th>Start</th><th>Status</th><th>Actions</th></tr>
 {% for e in rows %}<tr><td>{{ e.employee_id }}</td><td>{{ e.full_name }}<div class="muted">{{ e.email }}</div></td><td>{{ e.role_name }}</td><td>{{ e.restaurant or '–' }}</td><td>{{ e.start_date }}</td><td><span class="tag {{ 'bad' if e.status == 'inactive' else 'ok' }}">{{ e.status }}</span></td>
 <td><form class="inline" method="post" action="{{ url_for('hr_employee_status', emp_id=e.employee_id) }}">{{ csrf_input() }}{% if e.status == 'inactive' %}<input type="hidden" name="status" value="active"><button class="link">Reactivate</button>{% else %}<input type="hidden" name="status" value="inactive"><button class="link">Deactivate</button>{% endif %}</form>
+<form class="inline" method="post" action="{{ url_for('hr_employee_reset_password', emp_id=e.employee_id) }}">{{ csrf_input() }}<button class="link" type="submit" title="Existing passwords cannot be viewed; this creates a new temporary password.">Reset &amp; show password</button></form>
 <form class="inline" method="post" action="{{ url_for('enrol_manual') }}">{{ csrf_input() }}<input type="hidden" name="employee_id" value="{{ e.employee_id }}"><input type="hidden" name="next" value="/hr/employees">
 <select name="course_id">{% for c in courses %}<option value="{{ c.course_id }}">{{ c.title }}</option>{% endfor %}</select><button class="link">Enrol</button></form></td></tr>{% endfor %}</table></div>
+<p class="muted">For security, the system never stores or reveals an existing password. Use “Reset &amp; show password” to issue a new temporary password; it appears once in the confirmation message.</p>
 {% endblock %}
